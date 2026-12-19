@@ -1,34 +1,42 @@
-YAML
 name: Build Nox Ride APK
 
-on:
+"on":
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
 
-      - uses: actions/setup-java@v4
+    steps:
+      - name: Baixar arquivos
+        uses: actions/checkout@v4
+
+      - name: Configurar Java
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - uses: android-actions/setup-android@v3
+      - name: Configurar Android
+        uses: android-actions/setup-android@v3
 
-      - name: Install SDK
+      - name: Configurar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Instalar SDK
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Extract ZIP
+      - name: Extrair projeto
         run: unzip NoxRideAndroid_Projeto.zip -d source
 
-      - name: Build APK
+      - name: Compilar aplicativo
         run: |
           cd source/NoxRideAndroid
           gradle :app:assembleDebug --no-daemon
 
-      - name: Save APK
+      - name: Salvar APK
         uses: actions/upload-artifact@v4
         with:
           name: NoxRide-APK
